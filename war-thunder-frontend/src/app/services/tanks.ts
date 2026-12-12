@@ -21,7 +21,18 @@ export interface Municion {
 }
 
 export interface Arma {
+  cantidad?: number;
   municiones: Municion[];
+  angulo_depresion?: number;
+  angulo_elevacion?: number;
+  recarga?: number;
+  cadencia?: number | null;
+  cargador?: number;
+  municion_total?: number;
+  rotacion_torreta_horizontal_arcade?: number;
+  rotacion_torreta_vertical_arcade?: number;
+  rotacion_torreta_horizontal_realista?: number;
+  rotacion_torreta_vertical_realista?: number;
 }
 
 export interface Tanque {
@@ -62,6 +73,13 @@ export interface Tanque {
   armamento?: { [key: string]: Arma }
   setup_1?: { [key: string]: Arma };
   setup_2?: { [key: string]: Arma };
+  cantidad_armamento?: number;
+  features?: string[];
+  opticas?: {
+    artillero?: string;
+    comandante?: string;
+    conductor?: string;
+  };
 }
 
 export interface CombateIARequest {

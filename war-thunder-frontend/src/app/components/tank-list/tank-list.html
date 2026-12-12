@@ -645,6 +645,41 @@
       </div>
 
       <!-- ================================================================ -->
+      <!-- SECCIÓN: Features, Ópticas y Cantidad de Armamento               -->
+      <!-- ================================================================ -->
+      @if (tanqueSeleccionado.cantidad_armamento !== undefined || tanqueSeleccionado.features?.length || tanqueSeleccionado.opticas) {
+      <div class="stat-seccion">
+        <h3>🔧 Equipamiento y Ópticas</h3>
+        @if (tanqueSeleccionado.cantidad_armamento !== undefined) {
+        <div class="stat-item">
+          <strong>Cantidad de armamento:</strong>
+          <span>{{ tanqueSeleccionado.cantidad_armamento }}</span>
+        </div>
+        }
+        @if (tanqueSeleccionado.opticas) {
+        <div class="stat-item">
+          <strong>Ópticas (Zoom):</strong>
+          <span>
+            @if (tanqueSeleccionado.opticas.artillero) { Artillero: {{ tanqueSeleccionado.opticas.artillero }} }
+            @if (tanqueSeleccionado.opticas.comandante) { | Comandante: {{ tanqueSeleccionado.opticas.comandante }} }
+            @if (tanqueSeleccionado.opticas.conductor) { | Conductor: {{ tanqueSeleccionado.opticas.conductor }} }
+          </span>
+        </div>
+        }
+        @if (tanqueSeleccionado.features?.length) {
+        <div class="stat-item">
+          <strong>Features:</strong>
+          <div class="features-list" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;">
+            @for (feat of tanqueSeleccionado.features; track $index) {
+            <span class="municion-tipo-badge">{{ feat }}</span>
+            }
+          </div>
+        </div>
+        }
+      </div>
+      }
+
+      <!-- ================================================================ -->
       <!-- SECCIÓN: Setup 1 con penetraciones coloreadas -->
       <!-- ================================================================ -->
       @if (tanqueSeleccionado.setup_1) {
@@ -652,12 +687,24 @@
         <h3>🔫 Setup 1</h3>
         @for (armaKey of Object.keys(tanqueSeleccionado.setup_1); track armaKey) {
         <div class="arma-detalle">
-          <h4>{{ armaKey }}</h4>
+          <h4>{{ armaKey }} @if (tanqueSeleccionado.setup_1[armaKey].cantidad) { <span>(x{{ tanqueSeleccionado.setup_1[armaKey].cantidad }})</span> }</h4>
+          @if (tanqueSeleccionado.setup_1[armaKey].recarga || tanqueSeleccionado.setup_1[armaKey].cadencia || tanqueSeleccionado.setup_1[armaKey].municion_total) {
+          <p class="arma-stats-modular" style="font-size: 0.85em; opacity: 0.85; margin-bottom: 6px;">
+            @if (tanqueSeleccionado.setup_1[armaKey].recarga) { Recarga: {{ tanqueSeleccionado.setup_1[armaKey].recarga }}s · }
+            @if (tanqueSeleccionado.setup_1[armaKey].cadencia) { Cadencia: {{ tanqueSeleccionado.setup_1[armaKey].cadencia }} disp/min · }
+            @if (tanqueSeleccionado.setup_1[armaKey].cargador) { Cargador: {{ tanqueSeleccionado.setup_1[armaKey].cargador }} · }
+            @if (tanqueSeleccionado.setup_1[armaKey].municion_total) { Munición: {{ tanqueSeleccionado.setup_1[armaKey].municion_total }} · }
+            @if (tanqueSeleccionado.setup_1[armaKey].angulo_depresion !== undefined) { Depresión/Elevación: -{{ tanqueSeleccionado.setup_1[armaKey].angulo_depresion }}° / +{{ tanqueSeleccionado.setup_1[armaKey].angulo_elevacion }}° }
+          </p>
+          }
           @for (municion of tanqueSeleccionado.setup_1[armaKey].municiones; track $index) {
           <div class="municion-detalle">
             <p class="municion-header">
               <strong>{{ municion.nombre }}</strong>
               <span class="municion-tipo-badge">{{ municion.tipo }}</span>
+              @if (municion.velocidad_bala) { <small> · {{ municion.velocidad_bala }} m/s</small> }
+              @if (municion.masa_explosivo) { <small> · Exp: {{ municion.masa_explosivo }} g</small> }
+              @if (municion.masa_total) { <small> · Masa: {{ municion.masa_total }} g</small> }
             </p>
             @if (municion.penetracion_mm.length === 18) {
             <table class="tabla-penetracion-matriz">
@@ -763,12 +810,24 @@
         <h3>🔫 Setup 2</h3>
         @for (armaKey of Object.keys(tanqueSeleccionado.setup_2); track armaKey) {
         <div class="arma-detalle">
-          <h4>{{ armaKey }}</h4>
+          <h4>{{ armaKey }} @if (tanqueSeleccionado.setup_2[armaKey].cantidad) { <span>(x{{ tanqueSeleccionado.setup_2[armaKey].cantidad }})</span> }</h4>
+          @if (tanqueSeleccionado.setup_2[armaKey].recarga || tanqueSeleccionado.setup_2[armaKey].cadencia || tanqueSeleccionado.setup_2[armaKey].municion_total) {
+          <p class="arma-stats-modular" style="font-size: 0.85em; opacity: 0.85; margin-bottom: 6px;">
+            @if (tanqueSeleccionado.setup_2[armaKey].recarga) { Recarga: {{ tanqueSeleccionado.setup_2[armaKey].recarga }}s · }
+            @if (tanqueSeleccionado.setup_2[armaKey].cadencia) { Cadencia: {{ tanqueSeleccionado.setup_2[armaKey].cadencia }} disp/min · }
+            @if (tanqueSeleccionado.setup_2[armaKey].cargador) { Cargador: {{ tanqueSeleccionado.setup_2[armaKey].cargador }} · }
+            @if (tanqueSeleccionado.setup_2[armaKey].municion_total) { Munición: {{ tanqueSeleccionado.setup_2[armaKey].municion_total }} · }
+            @if (tanqueSeleccionado.setup_2[armaKey].angulo_depresion !== undefined) { Depresión/Elevación: -{{ tanqueSeleccionado.setup_2[armaKey].angulo_depresion }}° / +{{ tanqueSeleccionado.setup_2[armaKey].angulo_elevacion }}° }
+          </p>
+          }
           @for (municion of tanqueSeleccionado.setup_2[armaKey].municiones; track $index) {
           <div class="municion-detalle">
             <p class="municion-header">
               <strong>{{ municion.nombre }}</strong>
               <span class="municion-tipo-badge">{{ municion.tipo }}</span>
+              @if (municion.velocidad_bala) { <small> · {{ municion.velocidad_bala }} m/s</small> }
+              @if (municion.masa_explosivo) { <small> · Exp: {{ municion.masa_explosivo }} g</small> }
+              @if (municion.masa_total) { <small> · Masa: {{ municion.masa_total }} g</small> }
             </p>
             @if (municion.penetracion_mm.length === 18) {
             <table class="tabla-penetracion-matriz">
@@ -874,12 +933,24 @@
         <h3>🔫 Armamento Detallado</h3>
         @for (armaKey of Object.keys(tanqueSeleccionado.armamento); track armaKey) {
         <div class="arma-detalle">
-          <h4>{{ armaKey }}</h4>
+          <h4>{{ armaKey }} @if (tanqueSeleccionado.armamento[armaKey].cantidad) { <span>(x{{ tanqueSeleccionado.armamento[armaKey].cantidad }})</span> }</h4>
+          @if (tanqueSeleccionado.armamento[armaKey].recarga || tanqueSeleccionado.armamento[armaKey].cadencia || tanqueSeleccionado.armamento[armaKey].municion_total) {
+          <p class="arma-stats-modular" style="font-size: 0.85em; opacity: 0.85; margin-bottom: 6px;">
+            @if (tanqueSeleccionado.armamento[armaKey].recarga) { Recarga: {{ tanqueSeleccionado.armamento[armaKey].recarga }}s · }
+            @if (tanqueSeleccionado.armamento[armaKey].cadencia) { Cadencia: {{ tanqueSeleccionado.armamento[armaKey].cadencia }} disp/min · }
+            @if (tanqueSeleccionado.armamento[armaKey].cargador) { Cargador: {{ tanqueSeleccionado.armamento[armaKey].cargador }} · }
+            @if (tanqueSeleccionado.armamento[armaKey].municion_total) { Munición: {{ tanqueSeleccionado.armamento[armaKey].municion_total }} · }
+            @if (tanqueSeleccionado.armamento[armaKey].angulo_depresion !== undefined) { Depresión/Elevación: -{{ tanqueSeleccionado.armamento[armaKey].angulo_depresion }}° / +{{ tanqueSeleccionado.armamento[armaKey].angulo_elevacion }}° }
+          </p>
+          }
           @for (municion of tanqueSeleccionado.armamento[armaKey].municiones; track $index) {
           <div class="municion-detalle">
             <p class="municion-header">
               <strong>{{ municion.nombre }}</strong>
               <span class="municion-tipo-badge">{{ municion.tipo }}</span>
+              @if (municion.velocidad_bala) { <small> · {{ municion.velocidad_bala }} m/s</small> }
+              @if (municion.masa_explosivo) { <small> · Exp: {{ municion.masa_explosivo }} g</small> }
+              @if (municion.masa_total) { <small> · Masa: {{ municion.masa_total }} g</small> }
             </p>
             @if (municion.penetracion_mm.length === 18) {
             <table class="tabla-penetracion-matriz">

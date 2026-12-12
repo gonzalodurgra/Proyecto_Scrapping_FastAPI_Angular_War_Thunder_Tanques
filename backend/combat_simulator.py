@@ -715,22 +715,85 @@ def obtener_penetracion_maxima(
     return mejor
 
 
-def calcular_dpm(tanque: Dict[str, Any], distancia: int) -> float:
-    """Calcula el daño teórico por minuto (DPM) a una distancia dada."""
-    municion = obtener_penetracion_maxima(tanque, distancia)
+def _calcular_dpm_arma(
+    datos_arma: Dict[str, Any],
+    tanque_raiz: Dict[str, Any],
+    distancia: int,
+    blindaje_objetivo: float = 0.0,
+) -> float:
+    """Calcula el DPM de un armamento individual si alguna de sus municiones penetra el objetivo."""
+    municiones = datos_arma.get("municiones", [])
+    mejor_dano = 0.0
+    puede_penetrar = blindaje_objetivo <= 0
+
+    for m in municiones:
+        pen = penetracion_a_distancia(m.get("penetracion_mm", []), distancia)
+        if blindaje_objetivo <= 0 or pen >= blindaje_objetivo * 0.85:
+            puede_penetrar = True
+            dano_m = calcular_dano_proyectil(m, pen)
+            if dano_m > mejor_dano:
+                mejor_dano = dano_m
+
+    if not puede_penetrar or mejor_dano <= 0:
+        return 0.0
+
+    cadencia = float(datos_arma.get("cadencia") or tanque_raiz.get("cadencia") or 1.0)
+    recarga = float(datos_arma.get("recarga") or tanque_raiz.get("recarga") or 5.0)
+    cargador = int(datos_arma.get("cargador") or tanque_raiz.get("cargador") or 1)
+
+    if cargador > 1:
+        intervalo_entre_disparos = 60.0 / max(cadencia, 0.1)
+        ciclo = cargador * intervalo_entre_disparos + recarga
+        disparos_por_min = cargador * 60.0 / max(ciclo, 0.1)
+    else:
+        disparos_por_min = 60.0 / max(recarga, 0.1)
+
+    cantidad = int(datos_arma.get("cantidad") or 1)
+    return disparos_por_min * mejor_dano * cantidad
+
+
+def calcular_dpm_por_armamento(
+    tanque: Dict[str, Any],
+    distancia: int,
+    blindaje_objetivo: float = 0.0,
+) -> Dict[str, float]:
+    """Calcula el DPM modularizado por cada armamento del vehículo que pueda penetrar al objetivo."""
+    fuentes = []
+    if "armamento" in tanque:
+        fuentes.append(tanque["armamento"])
+    elif "setup_1" in tanque:
+        fuentes.append(tanque["setup_1"])
+
+    dpm_armas: Dict[str, float] = {}
+    for armamento in fuentes:
+        for nombre_arma, datos_arma in armamento.items():
+            dpm_arma = _calcular_dpm_arma(datos_arma, tanque, distancia, blindaje_objetivo)
+            if dpm_arma > 0:
+                dpm_armas[nombre_arma] = round(dpm_arma, 1)
+    return dpm_armas
+
+
+def calcular_dpm(tanque: Dict[str, Any], distancia: int, blindaje_objetivo: float = 0.0) -> float:
+    """Calcula el daño teórico por minuto (DPM) total a una distancia dada usando todos los armamentos capaces de penetrar."""
+    dpm_armas = calcular_dpm_por_armamento(tanque, distancia, blindaje_objetivo)
+    if dpm_armas:
+        return sum(dpm_armas.values())
+
+    # Fallback para estructuras sin diccionario de armamento
+    municion = obtener_penetracion_maxima(tanque, distancia, blindaje_objetivo)
     cadencia = float(tanque.get("cadencia") or 1.0)
     recarga = float(tanque.get("recarga") or 5.0)
     cargador = int(tanque.get("cargador") or 1)
     dano = municion.dano_esperado
 
     if cargador > 1:
-        intervalo_entre_disparos = 60.0 / cadencia
+        intervalo_entre_disparos = 60.0 / max(cadencia, 0.1)
         ciclo = cargador * intervalo_entre_disparos + recarga
-        disparos_por_min = cargador * 60.0 / ciclo
+        disparos_por_min = cargador * 60.0 / max(ciclo, 0.1)
     else:
-        disparos_por_min = 60.0 / recarga
+        disparos_por_min = 60.0 / max(recarga, 0.1)
 
-    return disparos_por_min * dano * 100
+    return disparos_por_min * dano
 
 
 
@@ -913,12 +976,18 @@ def _detalle_perfil(
     """Genera un resumen técnico detallado del perfil balístico y modificadores de IA."""
     pen = atacante.municion_optima.penetracion_mm
     puede_penetrar = pen >= defensor.blindaje_efectivo * 0.85
+    supervivencia_pct = round(
+        min(99.0, max(5.0, (atacante.supervivencia_base * atacante.modificadores[2] / 2.2) * 100.0)),
+        1,
+    )
+    dpm_armas = calcular_dpm_por_armamento(tanque, distancia, defensor.blindaje_efectivo)
     return {
         "nombre": atacante.nombre,
         "nacion": atacante.nacion,
         "br": atacante.br,
         "dano_esperado": round(atacante.municion_optima.dano_esperado, 3),
         "blindaje_efectivo_mm": round(atacante.blindaje_efectivo, 1),
+        "supervivencia_porcentaje": supervivencia_pct,
         "velocidad_kmh": atacante.velocidad,
         "intervalo_disparo_s": round(atacante.intervalo_disparo, 2),
         "cargador": atacante.cargador,
@@ -938,7 +1007,8 @@ def _detalle_perfil(
             "masa_explosivo_g": atacante.municion_optima.masa_explosivo,
         },
         "puede_penetrar_oponente": puede_penetrar,
-        "dpm_estimado": round(calcular_dpm(tanque, distancia), 1),
+        "dpm_estimado": round(calcular_dpm(tanque, distancia, defensor.blindaje_efectivo), 1),
+        "dpm_por_armamento": dpm_armas,
     }
 
 

@@ -6,8 +6,8 @@
       </button>
       <button class="btn-theme-toggle" (click)="toggleModoOscuro()"
         [title]="modoOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-        <span *ngIf="!modoOscuro">🌙</span>
-        <span *ngIf="modoOscuro">☀️</span>
+        @if (!modoOscuro) { <span>🌙</span> }
+        @if (modoOscuro) { <span>☀️</span> }
       </button>
     </div>
     <h1><i class="fas fa-users-cog"></i> Simulador Táctico de Equipos IA</h1>
@@ -24,35 +24,45 @@
       <div class="selector-input">
         <input type="text" [(ngModel)]="filtroAliado" (focus)="mostrarListaAliado = true"
           placeholder="Buscar y añadir tanque aliado..." />
-        <div class="dropdown" *ngIf="mostrarListaAliado && tanquesFiltradosAliado.length > 0">
-          <div *ngFor="let t of tanquesFiltradosAliado" (click)="agregarAliado(t)" class="dropdown-item">
+        @if (mostrarListaAliado && tanquesFiltradosAliado.length > 0) {
+        <div class="dropdown">
+          @for (t of tanquesFiltradosAliado; track t.nombre) {
+          <div (click)="agregarAliado(t)" class="dropdown-item">
             {{ t.nombre }} <span class="dropdown-sub">{{ t.nacion }} - BR {{ t.rating_realista }}</span>
           </div>
+          }
         </div>
-        <div class="backdrop" *ngIf="mostrarListaAliado" (click)="mostrarListaAliado = false"></div>
+        }
+        @if (mostrarListaAliado) {
+        <div class="backdrop" (click)="mostrarListaAliado = false"></div>
+        }
       </div>
 
       <div class="team-list">
-        <div *ngIf="equipoAliado.length === 0" class="empty-team">
+        @if (equipoAliado.length === 0) {
+        <div class="empty-team">
           No hay tanques aliados. Añade al menos uno para iniciar.
         </div>
-        <div *ngFor="let t of equipoAliado; let i = index" class="team-member"
-          [class.user-tank-row]="tanqueUsuarioIndex === i">
+        }
+        @for (t of equipoAliado; track $index; let i = $index) {
+        <div class="team-member" [class.user-tank-row]="tanqueUsuarioIndex === i">
           <div class="member-info">
-            <span class="user-badge" *ngIf="tanqueUsuarioIndex === i">TU TANQUE</span>
+            @if (tanqueUsuarioIndex === i) { <span class="user-badge">TU TANQUE</span> }
             <span class="member-name">{{ t.nombre }}</span>
             <span class="member-meta">{{ t.nacion }} | BR {{ t.rating_realista }}</span>
           </div>
           <div class="member-actions">
-            <button *ngIf="tanqueUsuarioIndex !== i" class="btn-action btn-user" (click)="seleccionarComoUsuario(i)"
-              title="Manejar este tanque">
+            @if (tanqueUsuarioIndex !== i) {
+            <button class="btn-action btn-user" (click)="seleccionarComoUsuario(i)" title="Manejar este tanque">
               🎮 Llevar
             </button>
+            }
             <button class="btn-action btn-remove" (click)="quitarAliado(i)" title="Quitar del equipo">
               🗑️
             </button>
           </div>
         </div>
+        }
       </div>
     </div>
 
@@ -65,19 +75,28 @@
       <div class="selector-input">
         <input type="text" [(ngModel)]="filtroEnemigo" (focus)="mostrarListaEnemigo = true"
           placeholder="Buscar y añadir tanque enemigo..." />
-        <div class="dropdown" *ngIf="mostrarListaEnemigo && tanquesFiltradosEnemigo.length > 0">
-          <div *ngFor="let t of tanquesFiltradosEnemigo" (click)="agregarEnemigo(t)" class="dropdown-item">
+        @if (mostrarListaEnemigo && tanquesFiltradosEnemigo.length > 0) {
+        <div class="dropdown">
+          @for (t of tanquesFiltradosEnemigo; track t.nombre) {
+          <div (click)="agregarEnemigo(t)" class="dropdown-item">
             {{ t.nombre }} <span class="dropdown-sub">{{ t.nacion }} - BR {{ t.rating_realista }}</span>
           </div>
+          }
         </div>
-        <div class="backdrop" *ngIf="mostrarListaEnemigo" (click)="mostrarListaEnemigo = false"></div>
+        }
+        @if (mostrarListaEnemigo) {
+        <div class="backdrop" (click)="mostrarListaEnemigo = false"></div>
+        }
       </div>
 
       <div class="team-list">
-        <div *ngIf="equipoEnemigo.length === 0" class="empty-team">
+        @if (equipoEnemigo.length === 0) {
+        <div class="empty-team">
           No hay tanques enemigos. Añade al menos uno para iniciar.
         </div>
-        <div *ngFor="let t of equipoEnemigo; let i = index" class="team-member">
+        }
+        @for (t of equipoEnemigo; track $index; let i = $index) {
+        <div class="team-member">
           <div class="member-info">
             <span class="member-name">{{ t.nombre }}</span>
             <span class="member-meta">{{ t.nacion }} | BR {{ t.rating_realista }}</span>
@@ -88,6 +107,7 @@
             </button>
           </div>
         </div>
+        }
       </div>
     </div>
   </div>
@@ -97,27 +117,34 @@
     <textarea [(ngModel)]="situacion"
       placeholder="Describe la situación (distancia, terreno, cobertura, clima, emboscadas...)"></textarea>
 
-    <div class="model-selector" *ngIf="modelos.length > 0">
+    @if (modelos.length > 0) {
+    <div class="model-selector">
       <label for="modelSelect"><i class="fas fa-brain"></i> Modelo de IA:</label>
       <select id="modelSelect" [(ngModel)]="modeloSeleccionado">
-        <option *ngFor="let m of modelos" [value]="m.id">{{ m.nombre }}</option>
+        @for (m of modelos; track m.id) {
+        <option [value]="m.id">{{ m.nombre }}</option>
+        }
       </select>
-      <small *ngIf="modeloSeleccionado" class="model-desc">
+      @if (modeloSeleccionado) {
+      <small class="model-desc">
         {{ descripcionModeloSeleccionado }}
       </small>
+      }
     </div>
+    }
 
     <button class="btn-simulate" (click)="simular()"
       [disabled]="cargando || equipoAliado.length === 0 || equipoEnemigo.length === 0 || !tanqueUsuario">
-      <span *ngIf="!cargando">SIMULAR BATALLA DE EQUIPOS</span>
-      <span *ngIf="cargando" class="loader"></span>
+      @if (!cargando) { <span>SIMULAR BATALLA DE EQUIPOS</span> }
+      @if (cargando) { <span class="loader"></span> }
     </button>
 
-    <div class="error-msg" *ngIf="error">{{ error }}</div>
+    @if (error) { <div class="error-msg">{{ error }}</div> }
   </div>
 
   <!-- Resultados de Simulación -->
-  <div class="result-container card animate-in" *ngIf="resultado">
+  @if (resultado) {
+  <div class="result-container card animate-in">
     <div class="simulation-dashboard">
       <div class="victory-meter">
         <div class="meter-circle">
@@ -144,11 +171,15 @@
         <div class="analysis-card priorities">
           <div class="card-title"><span class="icon">🎯</span> Enemigos Prioritarios</div>
           <div class="card-body">
-            <div *ngIf="resultado.enemigos_prioritarios.length === 0" class="empty-list">Ninguno identificado</div>
-            <div *ngFor="let item of resultado.enemigos_prioritarios" class="analysis-item">
+            @if (resultado.enemigos_prioritarios.length === 0) {
+            <div class="empty-list">Ninguno identificado</div>
+            }
+            @for (item of resultado.enemigos_prioritarios; track $index) {
+            <div class="analysis-item">
               <strong>{{ item.nombre }} ({{ item.nacion }})</strong>
               <p>{{ item.razon }}</p>
             </div>
+            }
           </div>
         </div>
 
@@ -156,11 +187,15 @@
         <div class="analysis-card avoid">
           <div class="card-title"><span class="icon">⚠️</span> Enemigos a Evitar</div>
           <div class="card-body">
-            <div *ngIf="resultado.enemigos_a_evitar.length === 0" class="empty-list">Ninguno identificado</div>
-            <div *ngFor="let item of resultado.enemigos_a_evitar" class="analysis-item">
+            @if (resultado.enemigos_a_evitar.length === 0) {
+            <div class="empty-list">Ninguno identificado</div>
+            }
+            @for (item of resultado.enemigos_a_evitar; track $index) {
+            <div class="analysis-item">
               <strong>{{ item.nombre }} ({{ item.nacion }})</strong>
               <p>{{ item.razon }}</p>
             </div>
+            }
           </div>
         </div>
 
@@ -168,11 +203,15 @@
         <div class="analysis-card no-threat">
           <div class="card-title"><span class="icon">🛡️</span> Sin Amenaza Real</div>
           <div class="card-body">
-            <div *ngIf="resultado.no_representan_amenaza.length === 0" class="empty-list">Ninguno identificado</div>
-            <div *ngFor="let item of resultado.no_representan_amenaza" class="analysis-item">
+            @if (resultado.no_representan_amenaza.length === 0) {
+            <div class="empty-list">Ninguno identificado</div>
+            }
+            @for (item of resultado.no_representan_amenaza; track $index) {
+            <div class="analysis-item">
               <strong>{{ item.nombre }} ({{ item.nacion }})</strong>
               <p>{{ item.razon }}</p>
             </div>
+            }
           </div>
         </div>
 
@@ -180,11 +219,15 @@
         <div class="analysis-card dangerous">
           <div class="card-title"><span class="icon">💀</span> Mayor Peligro de Daño</div>
           <div class="card-body">
-            <div *ngIf="resultado.mas_daninos.length === 0" class="empty-list">Ninguno identificado</div>
-            <div *ngFor="let item of resultado.mas_daninos" class="analysis-item">
+            @if (resultado.mas_daninos.length === 0) {
+            <div class="empty-list">Ninguno identificado</div>
+            }
+            @for (item of resultado.mas_daninos; track $index) {
+            <div class="analysis-item">
               <strong>{{ item.nombre }} ({{ item.nacion }})</strong>
               <p>{{ item.razon }}</p>
             </div>
+            }
           </div>
         </div>
       </div>
@@ -193,34 +236,45 @@
       <div class="squadmates-card">
         <div class="card-title"><span class="icon">🤝</span> Mejores Compañeros para Formar Escuadrón</div>
         <div class="card-body">
-          <div *ngIf="resultado.mejores_companeros.length === 0" class="empty-list">Ninguno identificado</div>
+          @if (resultado.mejores_companeros.length === 0) {
+          <div class="empty-list">Ninguno identificado</div>
+          }
           <div class="squadmates-grid">
-            <div *ngFor="let item of resultado.mejores_companeros" class="squadmate-item">
+            @for (item of resultado.mejores_companeros; track $index) {
+            <div class="squadmate-item">
               <strong>{{ item.nombre }} ({{ item.nacion }})</strong>
               <p>{{ item.razon }}</p>
             </div>
+            }
           </div>
         </div>
       </div>
     </div>
   </div>
+  }
 
-  <div class="vehicle-details card" *ngIf="resultado?.detalles_aliados || resultado?.detalles_enemigos">
+  @if (resultado?.detalles_aliados || resultado?.detalles_enemigos) {
+  <div class="vehicle-details card">
     <div class="detail-group">
       <h4>Aliados</h4>
-      <div *ngFor="let v of (resultado?.detalles_aliados || [])" class="detail-item">
+      @for (v of (resultado.detalles_aliados || []); track $index) {
+      <div class="detail-item">
         <span>{{v.nombre}}</span>
         <small>{{v.nacion}} - {{v.br}}</small>
         <small>Daño: {{v.dano_esperado}}</small>
       </div>
+      }
     </div>
     <div class="detail-group">
       <h4>Enemigos</h4>
-      <div *ngFor="let v of (resultado?.detalles_enemigos || [])" class="detail-item">
+      @for (v of (resultado.detalles_enemigos || []); track $index) {
+      <div class="detail-item">
         <span>{{v.nombre}}</span>
         <small>{{v.nacion}} - {{v.br}}</small>
         <small>Daño: {{v.dano_esperado}}</small>
       </div>
+      }
     </div>
   </div>
+  }
 </div>

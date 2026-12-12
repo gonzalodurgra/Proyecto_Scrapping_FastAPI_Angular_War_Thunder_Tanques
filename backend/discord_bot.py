@@ -231,6 +231,25 @@ def obtener_armamentos(tanque):
 
     return setups
 
+def _formatear_penetraciones(pens, compacto=False):
+    """Formatea penetraciones soportando matriz de 18 valores (0°/30°/60°) o lista de 6 valores."""
+    if not pens:
+        return "Sin datos"
+    distancias = ["0m", "100m", "500m", "1km", "1.5km", "2km"]
+    if len(pens) == 18:
+        indices = [0, 2, 3] if compacto else [0, 1, 2, 3, 4, 5]
+        partes = []
+        for idx in indices:
+            base = idx * 3
+            partes.append(f"`{distancias[idx]}: {pens[base]}/{pens[base+1]}/{pens[base+2]}mm`")
+        return " | ".join(partes) if compacto else " ".join(partes)
+    if compacto:
+        if len(pens) >= 4:
+            return f"`{distancias[0]}: {pens[0]}mm` | `{distancias[2]}: {pens[2]}mm` | `{distancias[3]}: {pens[3]}mm`"
+        return f"`{distancias[0]}: {pens[0]}mm`"
+    return " ".join(f"`{distancias[j]}: {pen}mm`" for j, pen in enumerate(pens) if j < len(distancias))
+
+
 def obtener_penetracion_maxima(tanque):
     """
     Obtiene la munición con mayor penetración a 0m de un tanque.
@@ -604,24 +623,9 @@ async def comparar(ctx, tanque1: str, tanque2: str):
         indicador1 = '🟡'
         indicador2 = '🟡'
     
-    # PASO 9: Formatear las penetraciones (versión compacta)
-    distancias = ["0m", "100m", "500m", "1km", "1.5km", "2km"]
-    
-    # Crear texto para tanque 1 (solo si hay datos)
-    if len(pens1_completas) >= 4:
-        pens1_texto = f"`{distancias[0]}: {pens1_completas[0]}mm` | `{distancias[2]}: {pens1_completas[2]}mm` | `{distancias[3]}: {pens1_completas[3]}mm`"
-    elif len(pens1_completas) > 0:
-        pens1_texto = f"`{distancias[0]}: {pens1_completas[0]}mm`"
-    else:
-        pens1_texto = "Sin datos"
-    
-    # Crear texto para tanque 2
-    if len(pens2_completas) >= 4:
-        pens2_texto = f"`{distancias[0]}: {pens2_completas[0]}mm` | `{distancias[2]}: {pens2_completas[2]}mm` | `{distancias[3]}: {pens2_completas[3]}mm`"
-    elif len(pens2_completas) > 0:
-        pens2_texto = f"`{distancias[0]}: {pens2_completas[0]}mm`"
-    else:
-        pens2_texto = "Sin datos"
+    # PASO 9: Formatear las penetraciones (versión compacta con ángulos 0°/30°/60° si existen)
+    pens1_texto = _formatear_penetraciones(pens1_completas, compacto=True)
+    pens2_texto = _formatear_penetraciones(pens2_completas, compacto=True)
     
     # PASO 10: Agregar campo de penetración
     # Solo mostrar si al menos uno tiene datos
@@ -776,15 +780,7 @@ async def top_tanques(ctx, caracteristica: str = "blindaje_torreta", limite: int
             
             # Obtener penetraciones completas
             pens = tanque["penetraciones_completas"]
-            
-            # Formatear las penetraciones con las distancias
-            distancias = ["0m", "100m", "500m", "1km", "1.5km", "2km"]
-            penetraciones_texto = ""
-            
-            # Crear texto de penetraciones (solo hasta donde haya datos)
-            for j, pen in enumerate(pens):
-                if j < len(distancias):
-                    penetraciones_texto += f"`{distancias[j]}: {pen}mm` "
+            penetraciones_texto = _formatear_penetraciones(pens, compacto=False)
             
             # Crear el campo del tanque
             nombre_campo = f"{medalla} {i}. {tanque['nombre']}"

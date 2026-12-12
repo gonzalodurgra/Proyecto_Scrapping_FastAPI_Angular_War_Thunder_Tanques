@@ -6,8 +6,8 @@
             </button>
             <button class="btn-theme-toggle" (click)="toggleModoOscuro()"
                 [title]="modoOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-                <span *ngIf="!modoOscuro">🌙</span>
-                <span *ngIf="modoOscuro">☀️</span>
+                @if (!modoOscuro) { <span>🌙</span> }
+                @if (modoOscuro) { <span>☀️</span> }
             </button>
         </div>
         <h1><i class="fas fa-robot"></i> Simulador de Combate IA</h1>
@@ -21,17 +21,23 @@
             <div class="selector-input">
                 <input type="text" [(ngModel)]="filtro1" (focus)="mostrarLista1 = true"
                     placeholder="Buscar vehículo..." />
-                <div class="dropdown" *ngIf="mostrarLista1 && tanquesFiltrados1.length > 0">
-                    <div *ngFor="let t of tanquesFiltrados1" (click)="seleccionarVehiculo1(t)" class="dropdown-item">
+                @if (mostrarLista1 && tanquesFiltrados1.length > 0) {
+                <div class="dropdown">
+                    @for (t of tanquesFiltrados1; track t.nombre) {
+                    <div (click)="seleccionarVehiculo1(t)" class="dropdown-item">
                         {{t.nombre}}
                     </div>
+                    }
                 </div>
+                }
             </div>
-            <div class="vehicle-info" *ngIf="vehiculo1">
+            @if (vehiculo1) {
+            <div class="vehicle-info">
                 <img [src]="vehiculo1.imagen_local" alt="V1" />
                 <h3>{{vehiculo1.nombre}}</h3>
                 <span class="badge">{{vehiculo1.nacion}} - BR {{vehiculo1.rating_realista}}</span>
             </div>
+            }
         </div>
 
         <div class="vs-divider">VS</div>
@@ -42,17 +48,23 @@
             <div class="selector-input">
                 <input type="text" [(ngModel)]="filtro2" (focus)="mostrarLista2 = true"
                     placeholder="Buscar vehículo..." />
-                <div class="dropdown" *ngIf="mostrarLista2 && tanquesFiltrados2.length > 0">
-                    <div *ngFor="let t of tanquesFiltrados2" (click)="seleccionarVehiculo2(t)" class="dropdown-item">
+                @if (mostrarLista2 && tanquesFiltrados2.length > 0) {
+                <div class="dropdown">
+                    @for (t of tanquesFiltrados2; track t.nombre) {
+                    <div (click)="seleccionarVehiculo2(t)" class="dropdown-item">
                         {{t.nombre}}
                     </div>
+                    }
                 </div>
+                }
             </div>
-            <div class="vehicle-info" *ngIf="vehiculo2">
+            @if (vehiculo2) {
+            <div class="vehicle-info">
                 <img [src]="vehiculo2.imagen_local" alt="V2" />
                 <h3>{{vehiculo2.nombre}}</h3>
                 <span class="badge">{{vehiculo2.nacion}} - BR {{vehiculo2.rating_realista}}</span>
             </div>
+            }
         </div>
     </div>
 
@@ -61,26 +73,33 @@
         <textarea [(ngModel)]="situacion"
             placeholder="Describe la situación (distancia, terreno, ángulos...)"></textarea>
 
-        <div class="model-selector" *ngIf="modelos.length > 0">
+        @if (modelos.length > 0) {
+        <div class="model-selector">
             <label for="modelSelect"><i class="fas fa-brain"></i> Cerebro de IA:</label>
             <select id="modelSelect" [(ngModel)]="modeloSeleccionado">
-                <option *ngFor="let m of modelos" [value]="m.id">{{m.nombre}}</option>
+                @for (m of modelos; track m.id) {
+                <option [value]="m.id">{{m.nombre}}</option>
+                }
             </select>
-            <small *ngIf="modeloSeleccionado" class="model-desc">
+            @if (modeloSeleccionado) {
+            <small class="model-desc">
                 {{ descripcionModeloSeleccionado }}
             </small>
+            }
         </div>
+        }
 
         <button class="btn-simulate" (click)="simular()" [disabled]="cargando || !vehiculo1 || !vehiculo2">
-            <span *ngIf="!cargando">INICIAR SIMULACIÓN</span>
-            <span *ngIf="cargando" class="loader"></span>
+            @if (!cargando) { <span>INICIAR SIMULACIÓN</span> }
+            @if (cargando) { <span class="loader"></span> }
         </button>
 
-        <div class="error-msg" *ngIf="error">{{error}}</div>
+        @if (error) { <div class="error-msg">{{error}}</div> }
     </div>
 
     <!-- Resultados -->
-    <div class="result-container card animate-in" *ngIf="resultado">
+    @if (resultado) {
+    <div class="result-container card animate-in">
         <div class="winner-banner">
             <i class="fas fa-trophy"></i>
             <div>
@@ -97,35 +116,50 @@
         <div class="key-points">
             <h4>Factores Determinantes</h4>
             <ul>
-                <li *ngFor="let punto of resultado.puntos_clave">
+                @for (punto of resultado.puntos_clave; track $index) {
+                <li>
                     <i class="fas fa-check-circle"></i> {{punto}}
                 </li>
+                }
             </ul>
         </div>
 
-        <div class="vehicle-details card" *ngIf="resultado?.detalles_aliados || resultado?.detalles_enemigos">
+        @if (resultado.detalles_aliados || resultado.detalles_enemigos) {
+        <div class="vehicle-details card">
             <div class="detail-group">
                 <h4>Aliados</h4>
-                <div *ngFor="let v of (resultado?.detalles_aliados || [])" class="detail-item">
+                @for (v of (resultado.detalles_aliados || []); track $index) {
+                <div class="detail-item">
                     <span>{{v.nombre}} </span>
                     <small>{{v.nacion}} - {{v.br}} </small>
                     <small>Daño: {{v.dano_esperado}} </small>
                     <small>DPM: {{v.dpm_estimado}} </small>
                     <small>Blindaje efectivo: {{v.blindaje_efectivo_mm}} mm </small>
-                    <small>Índice de Supervivencia: {{v.modificadores_nn.supervivencia}} </small>
+                    <small>Supervivencia: {{v.supervivencia_porcentaje ??
+                        v.modificadores_nn.supervivencia}}{{v.supervivencia_porcentaje !== undefined ? '%' : ''}}
+                    </small>
+                    @if (v.dpm_por_armamento) { <small>DPM por arma: {{v.dpm_por_armamento | json}} </small> }
                 </div>
+                }
             </div>
             <div class="detail-group">
                 <h4>Enemigos</h4>
-                <div *ngFor="let v of (resultado?.detalles_enemigos || [])" class="detail-item">
+                @for (v of (resultado.detalles_enemigos || []); track $index) {
+                <div class="detail-item">
                     <span>{{v.nombre}} </span>
                     <small>{{v.nacion}} - {{v.br}} </small>
                     <small>Daño: {{v.dano_esperado}} </small>
                     <small>DPM: {{v.dpm_estimado}} </small>
                     <small>Blindaje efectivo: {{v.blindaje_efectivo_mm}} mm </small>
-                    <small>Índice de Supervivencia: {{v.modificadores_nn.supervivencia}} </small>
+                    <small>Supervivencia: {{v.supervivencia_porcentaje ??
+                        v.modificadores_nn.supervivencia}}{{v.supervivencia_porcentaje !== undefined ? '%' : ''}}
+                    </small>
+                    @if (v.dpm_por_armamento) { <small>DPM por arma: {{v.dpm_por_armamento | json}} </small> }
                 </div>
+                }
             </div>
         </div>
+        }
     </div>
+    }
 </div>

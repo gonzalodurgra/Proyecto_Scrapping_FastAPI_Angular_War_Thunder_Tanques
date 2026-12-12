@@ -6,6 +6,7 @@ from playwright.async_api import async_playwright
 import os
 import httpx
 from pathlib import Path
+import re
 
 def limpiar_texto(texto):
     """Limpia saltos de línea y espacios extraños del texto"""
@@ -195,6 +196,109 @@ async def extraer_municiones_arma(bloque_arma, pagina):
     return nombre_arma, proyectiles
 
 
+async def extraer_caracteristicas_arma(bloque_arma):
+    """
+    Extrae las características balísticas y de manejo de un bloque de arma específico.
+    """
+    chars = {}
+
+    async def coger_texto_arma(selector):
+        loc = bloque_arma.locator(selector)
+        if await loc.count() > 0:
+            return limpiar_texto(await loc.first.inner_text())
+        return None
+
+    vert_guidance = await coger_texto_arma(".game-unit_chars-header:has-text('Vertical guidance') + .game-unit_chars-value")
+    if vert_guidance and "/" in vert_guidance:
+        try:
+            chars["angulo_depresion"] = abs(int(vert_guidance.split("/")[0].strip()))
+            chars["angulo_elevacion"] = int(vert_guidance.split("/")[1].replace("°", "").strip())
+        except ValueError:
+            pass
+
+    reload_text = await coger_texto_arma(".game-unit_chars-line:has(.game-unit_chars-header:has-text('Reload')) + .game-unit_chars-subline .game-unit_chars-value")
+    if reload_text and "→" in reload_text:
+        try:
+            chars["recarga"] = float(reload_text.split("→")[1].replace("s", "").strip())
+        except ValueError:
+            pass
+
+    reload_text_base = await coger_texto_arma(".game-unit_chars-line:has(.game-unit_chars-header:has-text('Reload')) .game-unit_chars-value")
+    if reload_text_base and "recarga" not in chars:
+        try:
+            chars["recarga"] = float(reload_text_base.replace("s", "").strip())
+        except ValueError:
+            pass
+
+    fire_rate = await coger_texto_arma(".game-unit_chars-header:has-text('Fire Rate') + .game-unit_chars-value")
+    if fire_rate:
+        try:
+            chars["cadencia"] = int(fire_rate.replace("shots/min", "").replace(",", "").strip())
+        except ValueError:
+            pass
+    elif "recarga" in chars and chars["recarga"] > 0:
+        chars["cadencia"] = round(1 / chars["recarga"] * 60, 2)
+    else:
+        chars["cadencia"] = None
+
+    belt_cap = await coger_texto_arma(".game-unit_chars-subline:has-text('Belt capacity') .game-unit_chars-value")
+    if belt_cap:
+        try:
+            chars["cargador"] = int(belt_cap.replace("rounds", "").replace("round", "").replace(",", "").strip())
+        except ValueError:
+            chars["cargador"] = 1
+    else:
+        chars["cargador"] = 1
+
+    ammunition = await coger_texto_arma(".game-unit_chars-header:has-text('Ammunition') + .game-unit_chars-value")
+    if ammunition:
+        try:
+            chars["municion_total"] = int(ammunition.replace("rounds", "").replace("round", "").replace(",", "").strip())
+        except ValueError:
+            pass
+
+    linea_torreta = bloque_arma.locator(".game-unit_chars-line", has_text="Turret Rotation Speed")
+    selector_horizontal = "xpath=following-sibling::div[contains(@class,'game-unit_chars-subline') and span[text()='Horizontal']]//span[contains(@class,'text-success')]"
+    selector_vertical = "xpath=following-sibling::div[contains(@class,'game-unit_chars-subline') and span[text()='Vertical']]//span[contains(@class,'text-success')]"
+
+    if await linea_torreta.locator(selector_horizontal).count() > 0:
+        valores = await linea_torreta.locator(selector_horizontal).all()
+        if len(valores) > 1:
+            try:
+                chars["rotacion_torreta_horizontal_arcade"] = float(await valores[1].inner_text())
+            except ValueError:
+                pass
+
+    if await linea_torreta.locator(selector_vertical).count() > 0:
+        valores = await linea_torreta.locator(selector_vertical).all()
+        if len(valores) > 1:
+            try:
+                chars["rotacion_torreta_vertical_arcade"] = float(await valores[1].inner_text())
+            except ValueError:
+                pass
+
+    selector_horizontal_rb = "xpath=following-sibling::div[contains(@class,'game-unit_chars-subline') and span[text()='Horizontal']]//span[contains(@class,'show-char-rb-mod-ref')]"
+    selector_vertical_rb = "xpath=following-sibling::div[contains(@class,'game-unit_chars-subline') and span[text()='Vertical']]//span[contains(@class,'show-char-rb-mod-ref')]"
+
+    if await linea_torreta.locator(selector_horizontal_rb).count() > 0:
+        valores = await linea_torreta.locator(selector_horizontal_rb).all()
+        if len(valores) > 1:
+            try:
+                chars["rotacion_torreta_horizontal_realista"] = float(await valores[1].inner_text())
+            except ValueError:
+                pass
+
+    if await linea_torreta.locator(selector_vertical_rb).count() > 0:
+        valores = await linea_torreta.locator(selector_vertical_rb).all()
+        if len(valores) > 1:
+            try:
+                chars["rotacion_torreta_vertical_realista"] = float(await valores[1].inner_text())
+            except ValueError:
+                pass
+
+    return chars
+
+
 async def extraer_armamento(pagina):
     """
     Extrae todo el armamento del tanque, manejando setups múltiples o único.
@@ -224,7 +328,19 @@ async def extraer_armamento(pagina):
         for indice in range(num_armas):
             bloque_arma = armas.nth(indice)
             nombre_arma, proyectiles = await extraer_municiones_arma(bloque_arma, pagina)
-            armamento_setup[nombre_arma] = {"municiones": proyectiles}
+            cantidad_arma = 1
+            match_cant = re.match(r"^(\d+)\s*[x×]\s+(.+)$", nombre_arma, re.IGNORECASE)
+            if match_cant:
+                cantidad_arma = int(match_cant.group(1))
+                nombre_arma = match_cant.group(2).strip()
+
+            if nombre_arma in armamento_setup:
+                armamento_setup[nombre_arma]["cantidad"] = armamento_setup[nombre_arma].get("cantidad", 1) + cantidad_arma
+            else:
+                chars_arma = await extraer_caracteristicas_arma(bloque_arma)
+                chars_arma["cantidad"] = cantidad_arma
+                chars_arma["municiones"] = proyectiles
+                armamento_setup[nombre_arma] = chars_arma
         
         # Guardar el setup
         if tiene_setups:
@@ -438,7 +554,7 @@ async def fetch_data(pagina):
                 rotacion_vertical = float(await valores[1].inner_text())
                 datos["rotacion_torreta_vertical_realista"] = rotacion_vertical
         
-        # === MUNICIONES (código unificado) ===
+        # === MUNICIONES Y CARACTERÍSTICAS MODULARIZADAS ===
         armamento = await extraer_armamento(pagina)
         if armamento:
             # Si hay setups, ya viene con la estructura setup_1, setup_2, etc.
@@ -447,9 +563,37 @@ async def fetch_data(pagina):
                 # Hay setups múltiples
                 for key, value in armamento.items():
                     datos[key] = value
+                primer_setup = next(iter(armamento.values()), {})
+                datos["cantidad_armamento"] = len(primer_setup)
             else:
                 # Setup único
                 datos["armamento"] = armamento
+                datos["cantidad_armamento"] = len(armamento)
+        else:
+            datos["cantidad_armamento"] = 0
+
+    # === FEATURES ===
+    features = []
+    features_loc = pagina.locator(".game-unit_features button span")
+    for el in await features_loc.all():
+        texto_feat = limpiar_texto(await el.inner_text())
+        if texto_feat and texto_feat not in features:
+            features.append(texto_feat)
+    if features:
+        datos["features"] = features
+
+    # === ÓPTICAS (ZOOM) ===
+    opticas = {}
+    for rol_en, rol_es in [("Gunner", "artillero"), ("Commander", "comandante"), ("Driver", "conductor")]:
+        zoom_val = await coger_texto(
+            pagina,
+            f".game-unit_chars-line:has-text('Optics') ~ .game-unit_chars-subline:has-text('{rol_en}') .game-unit_chars-value, "
+            f".game-unit_chars-subline:has-text('{rol_en}') .game-unit_chars-value"
+        )
+        if zoom_val:
+            opticas[rol_es] = zoom_val
+    if opticas:
+        datos["opticas"] = opticas
     
     return datos
 
