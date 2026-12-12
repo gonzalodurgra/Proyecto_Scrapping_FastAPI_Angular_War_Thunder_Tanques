@@ -352,6 +352,9 @@ async def extraer_armamento(pagina):
                 armamento_setup[nombre_arma]["cantidad"] = armamento_setup[nombre_arma].get("cantidad", 1) + cantidad_arma
             else:
                 chars_arma = await extraer_caracteristicas_arma(bloque_arma)
+                match_cal = re.search(r"(\d+(?:\.\d+)?)\s*mm", nombre_arma, re.IGNORECASE)
+                if match_cal:
+                    chars_arma["calibre"] = float(match_cal.group(1))
                 chars_arma["cantidad"] = cantidad_arma
                 chars_arma["municiones"] = proyectiles
                 armamento_setup[nombre_arma] = chars_arma
