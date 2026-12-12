@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
+import math
 
 import numpy as np
 
@@ -625,43 +626,83 @@ def calcular_dano_proyectil(municion: Dict[str, Any], penetracion: float, blinda
     - Efecto metralla/fragmentación interna (*spalling*) al perforar blindajes gruesos.
     """
     tipo = str(municion.get("tipo", "")).upper()
-    masa_exp = float(municion.get("masa_explosivo") or 0)
-    masa_total = float(municion.get("masa_total") or 1000)
+    masa_exp = float(municion.get("masa_explosivo") or 0.0)
+    masa_kg = float(municion.get("masa_total") or 1000.0) / 1000.0
+    v_impacto = float(municion.get("velocidad_bala") or 800.0)
+    k_tnt = float(municion.get("k_tnt") or 1.0)
+    e_sens = float(municion.get("sensibilidad_espoleta") or 9.0)
+    calibre_d = float(
+        municion.get("calibre")
+        or max(20.0, min(183.0, (masa_kg * 1000.0) ** (1.0 / 3.0) * 4.2))
+    )
 
     if penetracion <= 0:
         return 0.0
 
-    umbral = max(blindaje, 1) * 0.82
-    if penetracion < umbral:
-        factor_pen = max(0.05, (penetracion / max(umbral, 1)) ** 2)
-    else:
-        factor_pen = min(1.0, penetracion / max(blindaje, 1))
+    b_ef = max(float(blindaje), 1.0)
+    m_tnt = masa_exp * k_tnt
 
-    if _es_municion_aphe(tipo):
-        base = (masa_exp / 450.0) + (masa_total / 25000.0)
-    elif "HEAT" in tipo:
-        base = (masa_exp / 800.0)
-    elif _es_municion_he_pura(tipo):
-        base = (masa_exp / 900.0)
+    # Rama C: Proyectiles Químicos Puros (HE, HESH, HEAT, HEATFS)
+    if _es_municion_he_pura(tipo):
+        p_onda = min(0.35 * calibre_d, 1.8 * (m_tnt ** (1.0 / 3.0))) if m_tnt > 0 else 0.0
+        if max(penetracion, p_onda) > b_ef:
+            return 1.0
+        return min(0.45, (0.15 + m_tnt / 5000.0) * max(0.1, penetracion / b_ef))
+
+    if "HEAT" in tipo:
+        if penetracion <= b_ef:
+            return max(0.02, 0.15 * (penetracion / b_ef) ** 2)
+        delta_p = penetracion - b_ef
+        dano_heat = 0.35 + min(0.45, (delta_p / penetracion) * 0.45) + (m_tnt / 3000.0)
+        if m_tnt >= 170.0:
+            dano_heat = max(dano_heat, 0.85)
+        return min(1.0, dano_heat)
+
+    # Fase 0: Cálculo de Energía y Penetración Residual (Común a Rama A y B)
+    if penetracion <= b_ef:
+        return max(0.01, 0.12 * (penetracion / b_ef) ** 2)
+
+    delta_p = penetracion - b_ef
+    r_p = b_ef / penetracion
+    v_res = v_impacto * ((delta_p / penetracion) ** (1.0 / 1.43))
+    _e_k_res = 0.5 * masa_kg * (v_res ** 2)
+
+    # Rama A: Cono de metralla cinética (spalling)
+    theta_min = 12.0
+    theta_max = 25.0 if ("APCR" in tipo or "APFSDS" in tipo) else 45.0
+    theta_cono = theta_min + (theta_max - theta_min) * r_p
+
+    if "APFSDS" in tipo:
+        c_tipo = 1.2
+    elif "APDS" in tipo:
+        c_tipo = 0.75
     elif "APCR" in tipo:
-        base = (masa_total / 15000.0)
-    elif "APDS" in tipo or "APFSDS" in tipo:
-        base = (masa_total / 9000.0)
-    elif "AP" in tipo:
-        base = (masa_exp / 600.0) + (masa_total / 25000.0)
+        c_tipo = 0.55
     else:
-        base = (masa_exp / 900.0) + (masa_total / 25000.0)
+        c_tipo = 1.0
 
-    dano_final = base * (0.30 + 0.70 * factor_pen)
+    n_frag = round(c_tipo * ((calibre_d / 20.0) ** 1.5) * math.sqrt(delta_p))
+    l_frag = min(3.5, 0.03 * calibre_d + 0.0015 * v_res)
+    p_frag = 0.12 * calibre_d * math.sqrt(delta_p / penetracion)
 
-    # Bonificación por metralla (spalling): blindaje perforado + masa explosiva
-    if penetracion >= umbral:
-        factor_metralla = (blindaje / 1000.0) + (masa_exp / 500.0) + (masa_total / 25000.0)
-        if "APCR" in tipo:
-            factor_metralla *= 0.5
-        dano_final += factor_metralla
+    dano_rama_a = min(
+        0.65,
+        (n_frag / 120.0) * (l_frag / 2.5) * (theta_cono / 30.0) + (p_frag / 80.0),
+    )
 
-    return dano_final
+    # Rama B: Proyectiles CON explosivo (APHE, APHEBC, SAP)
+    if masa_exp > 0 and b_ef >= e_sens:
+        if m_tnt >= 170.0:
+            return 1.0
+        r_letal = 0.15 * (m_tnt ** (1.0 / 3.0))
+        _r_max = 0.45 * (m_tnt ** (1.0 / 3.0))
+        m_carcasa = max(0.05, masa_kg - (masa_exp / 1000.0))
+        n_expl = round(18.0 * (m_tnt ** (1.0 / 3.0)) * math.sqrt(m_carcasa))
+        p_expl = 1.8 * (m_tnt ** (1.0 / 3.0))
+        dano_expl = min(0.85, (r_letal * 0.65) + (n_expl / 220.0) + (p_expl / 45.0))
+        return min(1.0, dano_rama_a + dano_expl)
+
+    return dano_rama_a
 
 
 def iterar_municiones(tanque: Dict[str, Any]):
@@ -701,7 +742,7 @@ def obtener_penetracion_maxima(
         if not pen_list:
             continue
         pen = penetracion_a_distancia(pen_list, distancia, angulo=angulo)
-        dano = calcular_dano_proyectil(municion, pen, max(blindaje_referencia, 80))
+        dano = calcular_dano_proyectil(municion, pen, max(blindaje_referencia, 1.0))
         score = (dano * 100 + pen * 0.1) if pen >= blindaje_referencia * 0.85 else (dano * 20 + pen * 0.2)
         mejor_score = (
             (mejor.dano_esperado * 100 + mejor.penetracion_mm * 0.1)
@@ -989,7 +1030,7 @@ def _detalle_perfil(
         if not pen_list:
             continue
         pen_m = penetracion_a_distancia(pen_list, distancia)
-        dano_m = calcular_dano_proyectil(m, pen_m, max(defensor.blindaje_efectivo, 80))
+        dano_m = calcular_dano_proyectil(m, pen_m, max(defensor.blindaje_efectivo, 1.0))
         danos_por_armamento.setdefault(nombre_arma, []).append({
             "nombre": m.get("nombre", "N/A"),
             "tipo": m.get("tipo", "N/A"),
