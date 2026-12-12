@@ -104,6 +104,20 @@ async def extraer_datos_municion(fila, pagina):
         else:
             shell["masa_explosivo"] = masa_explosivo
 
+        try:
+            fuze_delay = await coger_texto(popover, ".game-unit_chars-header:has-text('Fuze Delay') + .game-unit_chars-value")
+            if fuze_delay:
+                shell["retraso_espoleta"] = float(fuze_delay.replace("m", "").replace(",", "").strip())
+        except Exception:
+            pass
+
+        try:
+            fuze_sens = await coger_texto(popover, ".game-unit_chars-header:has-text('Fuze Sensitivity') + .game-unit_chars-value")
+            if fuze_sens:
+                shell["sensibilidad_espoleta"] = float(fuze_sens.replace("mm", "").replace(",", "").strip())
+        except Exception:
+            pass
+
         # Extraer tabla completa de 18 penetraciones según ángulo y distancia
         try:
             form_text = popover.locator(".form-text").first
