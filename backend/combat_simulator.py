@@ -656,7 +656,7 @@ def calcular_dano_proyectil(municion: Dict[str, Any], penetracion: float, blinda
 
     # Bonificación por metralla (spalling): blindaje perforado + masa explosiva
     if penetracion >= umbral:
-        factor_metralla = (blindaje / 1000.0) + (masa_exp / 2000.0) + (masa_total / 12000.0)
+        factor_metralla = (blindaje / 1000.0) + (masa_exp / 500.0) + (masa_total / 25000.0)
         if "APCR" in tipo:
             factor_metralla *= 0.5
         dano_final += factor_metralla
