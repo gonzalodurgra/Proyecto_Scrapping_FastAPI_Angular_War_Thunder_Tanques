@@ -730,7 +730,7 @@ def _calcular_dpm_arma(
         pen = penetracion_a_distancia(m.get("penetracion_mm", []), distancia)
         if blindaje_objetivo <= 0 or pen >= blindaje_objetivo * 0.85:
             puede_penetrar = True
-            dano_m = calcular_dano_proyectil(m, pen)
+            dano_m = calcular_dano_proyectil(m, pen, blindaje_objetivo)
             if dano_m > mejor_dano:
                 mejor_dano = dano_m
 
