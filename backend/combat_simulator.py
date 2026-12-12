@@ -696,7 +696,7 @@ def calcular_dano_proyectil(
     l_frag = min(3.5, 0.03 * calibre_d + 0.0015 * v_res)
     p_frag = 0.12 * calibre_d * math.sqrt(delta_p / penetracion)
 
-    dano_rama_a = (n_frag / 120.0) * (l_frag / 2.5) * (theta_cono / 30.0) + (p_frag / 80.0),
+    dano_rama_a = (n_frag / 120.0) * (l_frag / 2.5) * (theta_cono / 30.0) + (p_frag / 80.0)
     
 
     # Rama B: Proyectiles CON explosivo (APHE, APHEBC, SAP)
