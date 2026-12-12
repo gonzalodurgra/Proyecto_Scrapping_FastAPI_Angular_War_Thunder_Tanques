@@ -697,8 +697,6 @@ def calcular_dano_proyectil(
 
     # Rama B: Proyectiles CON explosivo (APHE, APHEBC, SAP)
     if masa_exp > 0 and b_ef >= e_sens:
-        if m_tnt >= 170.0:
-            return 1.0
         r_letal = 0.15 * (m_tnt ** (1.0 / 3.0))
         _r_max = 0.45 * (m_tnt ** (1.0 / 3.0))
         m_carcasa = masa_kg - (masa_exp / 1000.0)
