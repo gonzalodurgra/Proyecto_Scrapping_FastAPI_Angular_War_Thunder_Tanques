@@ -650,24 +650,22 @@ def calcular_dano_proyectil(
     if penetracion <= 0:
         return 0.0
 
-    b_ef = max(float(blindaje), 1.0)
+    b_ef = float(blindaje)
     m_tnt = masa_exp * k_tnt
 
     # Rama C: Proyectiles Químicos Puros (HE, HESH, HEAT, HEATFS)
     if _es_municion_he_pura(tipo):
-        p_onda = min(0.35 * calibre_d, 1.8 * (m_tnt ** (1.0 / 3.0))) if m_tnt > 0 else 0.0
+        p_onda = 1.8 * (m_tnt ** (1.0 / 3.0)) if m_tnt > 0 else 0.0
         if max(penetracion, p_onda) > b_ef:
             return 1.0
-        return min(0.45, (0.15 + m_tnt / 5000.0) * max(0.1, penetracion / b_ef))
+        return (0.15 + m_tnt / 5000.0) * (penetracion / b_ef)
 
     if "HEAT" in tipo:
         if penetracion <= b_ef:
             return max(0.02, 0.15 * (penetracion / b_ef) ** 2)
         delta_p = penetracion - b_ef
-        dano_heat = 0.35 + min(0.45, (delta_p / penetracion) * 0.45) + (m_tnt / 3000.0)
-        if m_tnt >= 170.0:
-            dano_heat = max(dano_heat, 0.85)
-        return min(1.0, dano_heat)
+        dano_heat = 0.35 + (delta_p / penetracion) * 0.45 + (m_tnt / 3000.0)
+        return dano_heat
 
     # Fase 0: Cálculo de Energía y Penetración Residual (Común a Rama A y B)
     if penetracion <= b_ef:
@@ -693,7 +691,7 @@ def calcular_dano_proyectil(
         c_tipo = 1.0
 
     n_frag = round(c_tipo * ((calibre_d / 20.0) ** 1.5) * math.sqrt(delta_p))
-    l_frag = min(3.5, 0.03 * calibre_d + 0.0015 * v_res)
+    l_frag = 0.03 * calibre_d + 0.0015 * v_res
     p_frag = 0.12 * calibre_d * math.sqrt(delta_p / penetracion)
 
     dano_rama_a = (n_frag / 120.0) * (l_frag / 2.5) * (theta_cono / 30.0) + (p_frag / 80.0)
@@ -705,7 +703,7 @@ def calcular_dano_proyectil(
             return 1.0
         r_letal = 0.15 * (m_tnt ** (1.0 / 3.0))
         _r_max = 0.45 * (m_tnt ** (1.0 / 3.0))
-        m_carcasa = max(0.05, masa_kg - (masa_exp / 1000.0))
+        m_carcasa = masa_kg - (masa_exp / 1000.0)
         n_expl = round(18.0 * (m_tnt ** (1.0 / 3.0)) * math.sqrt(m_carcasa))
         p_expl = 1.8 * (m_tnt ** (1.0 / 3.0))
         dano_expl = (r_letal * 0.65) + (n_expl / 220.0) + (p_expl / 45.0)
