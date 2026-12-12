@@ -125,8 +125,8 @@ export interface SimulacionEquiposIAResponse {
   no_representan_amenaza: ElementoAnalisis[];
   mas_daninos: ElementoAnalisis[];
   mejores_companeros: ElementoAnalisis[];
-  detalles_aliados: any[] | null;
-  detalles_enemigos: any[] | null;
+  detalles_aliados?: any[] | null;
+  detalles_enemigos?: any[] | null;
 }
 
 const URL_IMAGENES = 'https://proyecto-war-thunder-tanques.vercel.app/';

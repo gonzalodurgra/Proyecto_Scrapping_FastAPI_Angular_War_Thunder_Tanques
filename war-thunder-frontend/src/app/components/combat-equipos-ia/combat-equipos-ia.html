@@ -257,7 +257,7 @@
   <div class="vehicle-details card">
     <div class="detail-group">
       <h4>Aliados</h4>
-      @for (v of (resultado.detalles_aliados || []); track $index) {
+      @for (v of (resultado?.detalles_aliados || []); track $index) {
       <div class="detail-item">
         <span>{{v.nombre}}</span>
         <small>{{v.nacion}} - {{v.br}}</small>
@@ -267,7 +267,7 @@
     </div>
     <div class="detail-group">
       <h4>Enemigos</h4>
-      @for (v of (resultado.detalles_enemigos || []); track $index) {
+      @for (v of (resultado?.detalles_enemigos || []); track $index) {
       <div class="detail-item">
         <span>{{v.nombre}}</span>
         <small>{{v.nacion}} - {{v.br}}</small>
