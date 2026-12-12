@@ -696,10 +696,8 @@ def calcular_dano_proyectil(
     l_frag = min(3.5, 0.03 * calibre_d + 0.0015 * v_res)
     p_frag = 0.12 * calibre_d * math.sqrt(delta_p / penetracion)
 
-    dano_rama_a = min(
-        0.65,
-        (n_frag / 120.0) * (l_frag / 2.5) * (theta_cono / 30.0) + (p_frag / 80.0),
-    )
+    dano_rama_a = (n_frag / 120.0) * (l_frag / 2.5) * (theta_cono / 30.0) + (p_frag / 80.0),
+    
 
     # Rama B: Proyectiles CON explosivo (APHE, APHEBC, SAP)
     if masa_exp > 0 and b_ef >= e_sens:
@@ -710,8 +708,8 @@ def calcular_dano_proyectil(
         m_carcasa = max(0.05, masa_kg - (masa_exp / 1000.0))
         n_expl = round(18.0 * (m_tnt ** (1.0 / 3.0)) * math.sqrt(m_carcasa))
         p_expl = 1.8 * (m_tnt ** (1.0 / 3.0))
-        dano_expl = min(0.85, (r_letal * 0.65) + (n_expl / 220.0) + (p_expl / 45.0))
-        return min(1.0, dano_rama_a + dano_expl)
+        dano_expl = (r_letal * 0.65) + (n_expl / 220.0) + (p_expl / 45.0)
+        return dano_rama_a + dano_expl
 
     return dano_rama_a
 
