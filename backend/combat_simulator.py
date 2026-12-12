@@ -638,19 +638,19 @@ def calcular_dano_proyectil(municion: Dict[str, Any], penetracion: float, blinda
         factor_pen = min(1.0, penetracion / max(blindaje, 1))
 
     if _es_municion_aphe(tipo):
-        base = 0.52 + (masa_exp / 1200) + (masa_total / 10000)
+        base = 0.50 + (masa_exp / 450.0) + (masa_total / 25000.0)
     elif "HEAT" in tipo:
-        base = 0.36 + (masa_exp / 2400)
+        base = 0.34 + (masa_exp / 800.0)
     elif _es_municion_he_pura(tipo):
-        base = 0.20 + (masa_exp / 2500)
+        base = 0.22 + (masa_exp / 900.0)
     elif "APCR" in tipo:
-        base = 0.16 + (masa_total / 15000)
+        base = 0.16 + (masa_total / 15000.0)
     elif "APDS" in tipo or "APFSDS" in tipo:
-        base = 0.30 + (masa_total / 9000)
+        base = 0.30 + (masa_total / 9000.0)
     elif "AP" in tipo:
-        base = 0.38 + (masa_exp / 2000) + (masa_total / 10000)
+        base = 0.36 + (masa_exp / 600.0) + (masa_total / 25000.0)
     else:
-        base = 0.30 + (masa_exp / 4000) + (masa_total / 12000)
+        base = 0.28 + (masa_exp / 900.0) + (masa_total / 25000.0)
 
     dano_final = base * (0.30 + 0.70 * factor_pen)
 
