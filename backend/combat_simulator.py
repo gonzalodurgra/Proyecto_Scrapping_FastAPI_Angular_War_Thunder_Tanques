@@ -656,8 +656,6 @@ def calcular_dano_proyectil(
     # Rama C: Proyectiles Químicos Puros (HE, HESH, HEAT, HEATFS)
     if _es_municion_he_pura(tipo):
         p_onda = 1.8 * (m_tnt ** (1.0 / 3.0)) if m_tnt > 0 else 0.0
-        if max(penetracion, p_onda) > b_ef:
-            return 1.0
         return (0.15 + m_tnt / 5000.0) * (penetracion / b_ef)
 
     if "HEAT" in tipo:
