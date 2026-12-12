@@ -633,28 +633,32 @@ def calcular_dano_proyectil(municion: Dict[str, Any], penetracion: float, blinda
 
     umbral = max(blindaje, 1) * 0.82
     if penetracion < umbral:
-        factor_pen = max(0.15, penetracion / max(umbral, 1))
+        factor_pen = max(0.05, (penetracion / max(umbral, 1)) ** 2)
     else:
         factor_pen = min(1.0, penetracion / max(blindaje, 1))
 
     if _es_municion_aphe(tipo):
-        base = 0.42 + (masa_exp / 2400) + (masa_total / 12000)
+        base = 0.52 + (masa_exp / 1200) + (masa_total / 10000)
     elif "HEAT" in tipo:
-        base = 0.38 + (masa_exp / 2400)
+        base = 0.36 + (masa_exp / 2400)
     elif _es_municion_he_pura(tipo):
-        base = 0.20 + (masa_exp / 3000)
-    elif "APCR" in tipo or "APDS" in tipo or "APFSDS" in tipo:
-        base = 0.28 + (masa_total / 8000)
+        base = 0.20 + (masa_exp / 2500)
+    elif "APCR" in tipo:
+        base = 0.16 + (masa_total / 15000)
+    elif "APDS" in tipo or "APFSDS" in tipo:
+        base = 0.30 + (masa_total / 9000)
     elif "AP" in tipo:
-        base = 0.42 + (masa_exp / 2400) + (masa_total / 12000)
+        base = 0.38 + (masa_exp / 2000) + (masa_total / 10000)
     else:
         base = 0.30 + (masa_exp / 4000) + (masa_total / 12000)
 
-    dano_final = base * (0.55 + 0.45 * factor_pen)
-    
+    dano_final = base * (0.30 + 0.70 * factor_pen)
+
     # Bonificación por metralla (spalling): blindaje perforado + masa explosiva
     if penetracion >= umbral:
         factor_metralla = (blindaje / 1000.0) + (masa_exp / 2000.0) + (masa_total / 12000.0)
+        if "APCR" in tipo:
+            factor_metralla *= 0.5
         dano_final += factor_metralla
 
     return dano_final
