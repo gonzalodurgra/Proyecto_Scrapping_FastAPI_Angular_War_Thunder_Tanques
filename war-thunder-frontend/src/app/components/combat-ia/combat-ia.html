@@ -138,8 +138,27 @@
                     <small>Supervivencia: {{v.supervivencia_porcentaje ??
                         v.modificadores_nn.supervivencia}}{{v.supervivencia_porcentaje !== undefined ? '%' : ''}}
                     </small>
-                    @if (v.dpm_por_armamento) { <small>DPM por arma: {{v.dpm_por_armamento | json}} </small> }
-                    @if (v.danos_por_armamento) { <small>Daños por arma: {{v.danos_por_armamento | json}} </small> }
+                    @if (v.dpm_por_armamento) {
+                    <div class="armamento-breakdown">
+                        <small><strong>DPM por arma:</strong></small>
+                        @for (arma of v.dpm_por_armamento | keyvalue; track arma.key) {
+                        <small class="breakdown-item">• {{arma.key}}: {{arma.value}}</small>
+                        }
+                    </div>
+                    }
+                    @if (v.danos_por_armamento) {
+                    <div class="armamento-breakdown">
+                        <small><strong>Daños por arma:</strong></small>
+                        @for (arma of v.danos_por_armamento | keyvalue; track arma.key) {
+                        <div class="breakdown-arma">
+                            <small><strong>{{arma.key}}:</strong></small>
+                            @for (m of $any(arma.value); track $index) {
+                            <small class="breakdown-item">• {{m.nombre}} ({{m.tipo}}) — Pen: {{m.penetracion_mm}}mm | Daño: {{m.dano_esperado}}</small>
+                            }
+                        </div>
+                        }
+                    </div>
+                    }
                 </div>
                 }
             </div>
@@ -155,8 +174,27 @@
                     <small>Supervivencia: {{v.supervivencia_porcentaje ??
                         v.modificadores_nn.supervivencia}}{{v.supervivencia_porcentaje !== undefined ? '%' : ''}}
                     </small>
-                    @if (v.dpm_por_armamento) { <small>DPM por arma: {{v.dpm_por_armamento | json}} </small> }
-                    @if (v.danos_por_armamento) { <small>Daños por arma: {{v.danos_por_armamento | json}} </small> }
+                    @if (v.dpm_por_armamento) {
+                    <div class="armamento-breakdown">
+                        <small><strong>DPM por arma:</strong></small>
+                        @for (arma of v.dpm_por_armamento | keyvalue; track arma.key) {
+                        <small class="breakdown-item">• {{arma.key}}: {{arma.value}}</small>
+                        }
+                    </div>
+                    }
+                    @if (v.danos_por_armamento) {
+                    <div class="armamento-breakdown">
+                        <small><strong>Daños por arma:</strong></small>
+                        @for (arma of v.danos_por_armamento | keyvalue; track arma.key) {
+                        <div class="breakdown-arma">
+                            <small><strong>{{arma.key}}:</strong></small>
+                            @for (m of $any(arma.value); track $index) {
+                            <small class="breakdown-item">• {{m.nombre}} ({{m.tipo}}) — Pen: {{m.penetracion_mm}}mm | Daño: {{m.dano_esperado}}</small>
+                            }
+                        </div>
+                        }
+                    </div>
+                    }
                 </div>
                 }
             </div>
