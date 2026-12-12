@@ -617,7 +617,12 @@ def _es_municion_he_pura(tipo: str) -> bool:
     return tipo == "HE" or tipo.startswith("HE-")
 
 
-def calcular_dano_proyectil(municion: Dict[str, Any], penetracion: float, blindaje: float) -> float:
+def calcular_dano_proyectil(
+    municion: Dict[str, Any],
+    penetracion: float,
+    blindaje: float,
+    nombre_arma: Optional[str] = None,
+) -> float:
     """
     Calcula el daño relativo post-penetración considerando:
     - Tipo de munición (APHE, HEAT, APFSDS, APCR, HE).
@@ -631,8 +636,14 @@ def calcular_dano_proyectil(municion: Dict[str, Any], penetracion: float, blinda
     v_impacto = float(municion.get("velocidad_bala") or 800.0)
     k_tnt = float(municion.get("k_tnt") or 1.0)
     e_sens = float(municion.get("sensibilidad_espoleta") or 9.0)
+    calibre_d = municion.get("calibre")
+    if not calibre_d and nombre_arma:
+        import re as _re
+        match_cal = _re.search(r"(\d+(?:\.\d+)?)\s*mm", nombre_arma, _re.IGNORECASE)
+        if match_cal:
+            calibre_d = float(match_cal.group(1))
     calibre_d = float(
-        municion.get("calibre")
+        calibre_d
         or max(20.0, min(183.0, (masa_kg * 1000.0) ** (1.0 / 3.0) * 4.2))
     )
 
@@ -742,7 +753,7 @@ def obtener_penetracion_maxima(
         if not pen_list:
             continue
         pen = penetracion_a_distancia(pen_list, distancia, angulo=angulo)
-        dano = calcular_dano_proyectil(municion, pen, max(blindaje_referencia, 1.0))
+        dano = calcular_dano_proyectil(municion, pen, max(blindaje_referencia, 1.0), nombre_arma=nombre_arma)
         score = (dano * 100 + pen * 0.1) if pen >= blindaje_referencia * 0.85 else (dano * 20 + pen * 0.2)
         mejor_score = (
             (mejor.dano_esperado * 100 + mejor.penetracion_mm * 0.1)
@@ -1030,7 +1041,7 @@ def _detalle_perfil(
         if not pen_list:
             continue
         pen_m = penetracion_a_distancia(pen_list, distancia)
-        dano_m = calcular_dano_proyectil(m, pen_m, max(defensor.blindaje_efectivo, 1.0))
+        dano_m = calcular_dano_proyectil(m, pen_m, max(defensor.blindaje_efectivo, 1.0), nombre_arma=nombre_arma)
         danos_por_armamento.setdefault(nombre_arma, []).append({
             "nombre": m.get("nombre", "N/A"),
             "tipo": m.get("tipo", "N/A"),
