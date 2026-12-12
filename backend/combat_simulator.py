@@ -702,10 +702,11 @@ def obtener_penetracion_maxima(
             continue
         pen = penetracion_a_distancia(pen_list, distancia, angulo=angulo)
         dano = calcular_dano_proyectil(municion, pen, max(blindaje_referencia, 80))
-        score = dano * 100 + (pen if pen >= blindaje_referencia * 0.85 else pen * 0.35)
-        mejor_score = mejor.dano_esperado * 100 + (
-            mejor.penetracion_mm if mejor.penetracion_mm >= blindaje_referencia * 0.85
-            else mejor.penetracion_mm * 0.35
+        score = (dano * 100 + pen * 0.1) if pen >= blindaje_referencia * 0.85 else (dano * 20 + pen * 0.2)
+        mejor_score = (
+            (mejor.dano_esperado * 100 + mejor.penetracion_mm * 0.1)
+            if mejor.penetracion_mm >= blindaje_referencia * 0.85
+            else (mejor.dano_esperado * 20 + mejor.penetracion_mm * 0.2)
         )
         if score > mejor_score:
             mejor = MunicionOptima(
