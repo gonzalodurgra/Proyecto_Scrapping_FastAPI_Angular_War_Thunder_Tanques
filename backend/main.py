@@ -1004,7 +1004,7 @@ Responde estrictamente en JSON:
 def _estimar_datos_municion_gemini(nombre_arma: str, municion: dict, tanque_nombre: str, modelo: str) -> dict:
     prompt = f"""
 Eres un experto balístico de War Thunder. Necesito estimar datos faltantes para la munición '{municion.get('nombre')}' (tipo: {municion.get('tipo')}) disparada por el cañón '{nombre_arma}' del tanque '{tanque_nombre}'.
-Solo estima los datos faltantes si no existen o son 0.
+Solo estima los datos faltantes si no existen (los que son igual a null). Además, fíjate en la información de cada tanque en https://wiki.warthunder.com/, por si hay algún dato que esté equivocado.
 Debes devolver un JSON con esta estructura exacta:
 {{
     "masa_total": <numero en kg, ej: 15.5>,
