@@ -1093,21 +1093,15 @@ async def _procesar_tanque_con_ia(tanque: dict, modelo: str) -> dict:
             for nombre_arma, datos_arma in tanque[armamento_key].items():
                 if "municiones" in datos_arma:
                     for municion in datos_arma["municiones"]:
-                        faltan = False
-                        if not municion.get("masa_total"): faltan = True
-                        if not municion.get("velocidad_bala"): faltan = True
-                        if not municion.get("masa_explosivo"): faltan = True
-                        
-                        if faltan:
-                            try:
-                                estimacion = _estimar_datos_municion_gemini(nombre_arma, municion, tanque.get("nombre", "Desconocido"), modelo)
-                                if not municion.get("masa_total"): municion["masa_total"] = float(estimacion.get("masa_total") or 0)
-                                if not municion.get("velocidad_bala"): municion["velocidad_bala"] = int(estimacion.get("velocidad_bala") or 0)
-                                if not municion.get("masa_explosivo"): municion["masa_explosivo"] = float(estimacion.get("masa_explosivo") or 0)
-                                municion["datos_generados_por_ia"] = True
-                                modificado = True
-                            except Exception as e:
-                                print(f"Error estimando munición: {e}")
+                        try:
+                            estimacion = _estimar_datos_municion_gemini(nombre_arma, municion, tanque.get("nombre", "Desconocido"), modelo)
+                            if not municion.get("masa_total"): municion["masa_total"] = float(estimacion.get("masa_total") or 0)
+                            if not municion.get("velocidad_bala"): municion["velocidad_bala"] = int(estimacion.get("velocidad_bala") or 0)
+                            if not municion.get("masa_explosivo"): municion["masa_explosivo"] = float(estimacion.get("masa_explosivo") or 0)
+                            municion["datos_generados_por_ia"] = True
+                            modificado = True
+                        except Exception as e:
+                            print(f"Error estimando munición: {e}")
                                 
     if modificado and "_id" in tanque:
         try:
