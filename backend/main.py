@@ -1007,7 +1007,7 @@ Eres un experto balístico de War Thunder. Necesito estimar datos faltantes para
 Solo estima los datos faltantes si no existen (los que son igual a null). Además, fíjate en la información de cada tanque en https://wiki.warthunder.com/, por si hay algún dato que esté equivocado.
 Debes devolver un JSON con esta estructura exacta:
 {{
-    "masa_total": <numero en kg, ej: 15.5>,
+    "masa_total": <numero en gramos, ej: 15.5>,
     "velocidad_bala": <numero en m/s, ej: 850>,
     "masa_explosivo": <numero en gramos, ej: 150>
 }}
