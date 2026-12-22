@@ -28330,10 +28330,28 @@
                     {
                         "nombre": "Default",
                         "tipo": "API-T/I/AP/API-T",
-                        "penetracion_mm": [],
-                        "masa_explosivo": null,
+                        "penetracion_mm": [
+                            31,
+                            23,
+                            12,
+                            29,
+                            21,
+                            11,
+                            21,
+                            16,
+                            8,
+                            14,
+                            12,
+                            6,
+                            9,
+                            8,
+                            4,
+                            6,
+                            6,
+                            3
+                        ],
                         "masa_total": null,
-                        "velocidad_bala": null
+                        "masa_explosivo": null
                     }
                 ]
             },
@@ -31604,10 +31622,28 @@
                     {
                         "nombre": "Default",
                         "tipo": "API-T/I/AP/API-T",
-                        "penetracion_mm": [],
-                        "masa_explosivo": null,
+                        "penetracion_mm": [
+                            31,
+                            23,
+                            12,
+                            29,
+                            21,
+                            11,
+                            21,
+                            16,
+                            8,
+                            14,
+                            12,
+                            6,
+                            9,
+                            8,
+                            4,
+                            6,
+                            6,
+                            3
+                        ],
                         "masa_total": null,
-                        "velocidad_bala": null
+                        "masa_explosivo": null
                     }
                 ]
             },
@@ -34225,6 +34261,93 @@
             "Dual control",
             "Laser rangefinder",
             "Two-plane stabilizer"
+        ]
+    },
+    {
+        "nombre": "HIMAG",
+        "imagen_local": "imagenes/HIMAG.jpg",
+        "rol": "Light tank",
+        "nacion": "USA",
+        "rating_arcade": 12.7,
+        "rating_realista": 12.7,
+        "tripulacion": 3,
+        "visibilidad": 163,
+        "peso": 40.8,
+        "blindaje_chasis": 25,
+        "blindaje_chasis_lateral": 38,
+        "blindaje_chasis_trasero": 25,
+        "blindaje_torreta": 25,
+        "blindaje_torreta_lateral": 25,
+        "blindaje_torreta_trasero": 25,
+        "velocidad_adelante_arcade": 128,
+        "velocidad_atras_arcade": 42,
+        "relacion_potencia_peso": 71.1,
+        "velocidad_adelante_realista": 115,
+        "velocidad_atras_realista": 38,
+        "relacion_potencia_peso_realista": 37.3,
+        "angulo_depresion": 20,
+        "angulo_elevacion": 40,
+        "recarga": 1.0,
+        "cadencia": 60.0,
+        "cargador": 1,
+        "municion_total": 30,
+        "rotacion_torreta_horizontal_arcade": 112.9,
+        "rotacion_torreta_vertical_arcade": 210.0,
+        "rotacion_torreta_horizontal_realista": 60.0,
+        "rotacion_torreta_vertical_realista": 60.0,
+        "armamento": {
+            "75 mm ADMAG cannon": {
+                "angulo_depresion": 20,
+                "angulo_elevacion": 40,
+                "recarga": 1.0,
+                "cadencia": 60.0,
+                "cargador": 1,
+                "municion_total": 30,
+                "rotacion_torreta_horizontal_arcade": 112.9,
+                "rotacion_torreta_vertical_arcade": 210.0,
+                "rotacion_torreta_horizontal_realista": 60.0,
+                "rotacion_torreta_vertical_realista": 60.0,
+                "calibre": 75.0,
+                "cantidad": 1,
+                "municiones": [
+                    {
+                        "nombre": "XM885",
+                        "tipo": "APFSDS",
+                        "penetracion_mm": [
+                            276,
+                            232,
+                            159,
+                            273,
+                            230,
+                            158,
+                            262,
+                            221,
+                            152,
+                            249,
+                            210,
+                            144,
+                            235,
+                            198,
+                            136,
+                            221,
+                            186,
+                            128
+                        ],
+                        "masa_total": 2300.0,
+                        "velocidad_bala": 1463,
+                        "masa_explosivo": null
+                    }
+                ]
+            }
+        },
+        "cantidad_armamento": 1,
+        "features": [
+            "Controlled suspension",
+            "Laser rangefinder",
+            "Optical Detection",
+            "Scout UAV",
+            "Two-plane stabilizer",
+            "Autoloader"
         ]
     },
     {
@@ -156807,28 +156930,10 @@
                     {
                         "nombre": "Default",
                         "tipo": "API-T/I/AP/API-T",
-                        "penetracion_mm": [
-                            31,
-                            23,
-                            12,
-                            29,
-                            21,
-                            11,
-                            21,
-                            16,
-                            8,
-                            14,
-                            12,
-                            6,
-                            9,
-                            8,
-                            4,
-                            6,
-                            6,
-                            3
-                        ],
+                        "penetracion_mm": [],
+                        "masa_explosivo": null,
                         "masa_total": null,
-                        "masa_explosivo": null
+                        "velocidad_bala": null
                     }
                 ]
             },
